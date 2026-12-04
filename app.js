@@ -185,7 +185,7 @@ function renderHome() {
           ${last ? `<p class="muted">Last test: <strong class="${scoreClass(pct(last.correct, last.total))}">${pct(last.correct, last.total)}%</strong></p>` : ''}
         </a>
         <div class="tile-actions">
-          <a class="btn small" href="#/course/${c.id}/test">Test</a>
+          ${cardCount(c) ? `<a class="btn small" href="#/course/${c.id}/test">Test</a>` : ''}
           <a class="btn small ghost" href="#/course/${c.id}/progress">Progress</a>
           <span class="spacer"></span>
           <button class="btn small ghost" data-action="rename-course" data-id="${c.id}">Rename</button>
