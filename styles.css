@@ -170,6 +170,14 @@ h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
 .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
 .btn.ghost:hover { background: var(--surface-2); color: var(--text); }
 .btn.danger:hover { color: var(--bad); background: var(--bad-soft); }
+.btn.ghost.attention { color: var(--ok); }
+.btn.ghost.attention::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
 .btn.small { padding: 0.3rem 0.65rem; font-size: 0.85rem; border-radius: 8px; }
 .btn.big { padding: 0.9rem 1.5rem; font-size: 1.05rem; flex: 1; }
 .good-btn { background: var(--good); border-color: var(--good); color: #fff; }

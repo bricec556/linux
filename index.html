@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flash Cards</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,7 +14,7 @@
       Flash Cards
     </a>
     <div class="topbar-actions">
-      <button class="btn small ghost" data-action="export" title="Download a backup of all courses, cards and scores">Export</button>
+      <button class="btn small ghost" id="export-btn" data-action="export">Export</button>
       <label class="btn small ghost" title="Restore from a backup file">
         Import
         <input type="file" id="import-file" accept="application/json,.json" hidden>

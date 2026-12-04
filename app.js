@@ -1,9 +1,11 @@
 'use strict';
 
 const STORAGE_KEY = 'flashcards.v1';
+const META_KEY = 'flashcards.meta';
 const app = document.getElementById('app');
 
 let data = loadData();
+let meta = loadMeta();
 let test = null;
 let ctx = {};
 let focusAfterRender = null;
@@ -11,13 +13,42 @@ let focusAfterRender = null;
 /* ---------- Storage ---------- */
 
 function loadData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return normalize(JSON.parse(raw));
-  } catch (err) {
-    console.error('Could not read saved data', err);
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      return normalize(JSON.parse(raw));
+    } catch (err) {
+      // Keep the unreadable copy so the next save can't overwrite the only one.
+      localStorage.setItem(`${STORAGE_KEY}.unreadable-${Date.now()}`, raw);
+      alert('Your saved flash cards could not be read. A copy was kept in browser storage; use Import to restore from a backup file.');
+    }
   }
   return { courses: [], sessions: [] };
+}
+
+function loadMeta() {
+  try {
+    const m = JSON.parse(localStorage.getItem(META_KEY));
+    if (m) return m;
+  } catch {}
+  return { lastBackup: null, changedSinceBackup: data.courses.length > 0 };
+}
+
+function saveMeta() {
+  localStorage.setItem(META_KEY, JSON.stringify(meta));
+  updateBackupButton();
+}
+
+function updateBackupButton() {
+  const btn = document.getElementById('export-btn');
+  btn.classList.toggle('attention', meta.changedSinceBackup);
+  btn.textContent = meta.changedSinceBackup ? 'Back up' : 'Export';
+  btn.title = (meta.lastBackup ? `Last backup: ${fmtDate(meta.lastBackup)}. ` : 'Never backed up. ')
+    + 'Downloads a backup file of all courses, cards and scores.';
+}
+
+function requestPersistentStorage() {
+  navigator.storage?.persist?.().catch(() => {});
 }
 
 function normalize(d) {
@@ -37,7 +68,14 @@ function normalize(d) {
 }
 
 function saveData() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (err) {
+    alert(`Your last change could not be saved: ${err.message}`);
+    return;
+  }
+  meta.changedSinceBackup = true;
+  saveMeta();
 }
 
 /* ---------- Helpers ---------- */
@@ -690,6 +728,8 @@ const actions = {
     a.download = `flashcards-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    meta = { lastBackup: new Date().toISOString(), changedSinceBackup: false };
+    saveMeta();
   },
 };
 
@@ -780,6 +820,8 @@ document.getElementById('import-file').addEventListener('change', async e => {
     data = imported;
     test = null;
     saveData();
+    meta.changedSinceBackup = false;
+    saveMeta();
     go('');
   } catch (err) {
     alert(`Could not import that file: ${err.message}`);
@@ -787,4 +829,6 @@ document.getElementById('import-file').addEventListener('change', async e => {
 });
 
 window.addEventListener('hashchange', () => route(true));
+requestPersistentStorage();
+updateBackupButton();
 route();
